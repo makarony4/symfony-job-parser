@@ -53,6 +53,10 @@ make worker-logs
 make failed / failed-retry       # повідомлення, що впали
 
 make test
+
+make stan                        # PHPStan
+make cs / cs-fix                 # code style: перевірити / виправити
+make qa                          # cs + stan + test
 ```
 
 Генератори (maker-bundle) теж запускаються через `make console`:

@@ -53,9 +53,10 @@ Profile 1───* Cv
 
 ## Етап 0. Підготовка
 
-- [ ] `git init`, перший коміт (вже є `.gitignore` у корені та в `app/`)
-- [ ] (опційно) PHPStan: `make composer c="require --dev phpstan/phpstan phpstan/phpstan-symfony phpstan/phpstan-doctrine"` + target `make stan` у Makefile
-- [ ] (опційно) PHP-CS-Fixer: `friendsofphp/php-cs-fixer` + target `make cs`
+- [x] `git init`, перший коміт (вже є `.gitignore` у корені та в `app/`)
+- [x] PHPStan (level 6, розширення symfony/doctrine/phpunit) → `make stan`
+- [x] PHP-CS-Fixer (правила `@Symfony`) → `make cs` / `make cs-fix`
+- [x] `make qa` = cs + stan + test — запускай перед кожним комітом
 
 **Підказка:** додаючи target у Makefile, пиши коментар `## опис`, тоді він з'явиться в `make help`.
 
