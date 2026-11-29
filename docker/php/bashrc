@@ -1,0 +1,14 @@
+# Підключається при `make sh`
+
+[ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+
+alias sf='php bin/console'
+alias ll='ls -la'
+
+# Tab-автодоповнення для bin/console, sf і symfony console
+if [ -f /var/www/app/bin/console ]; then
+    eval "$(php /var/www/app/bin/console completion bash 2>/dev/null)"
+    complete -F _sf_console sf 2>/dev/null
+fi
+
+PS1='\[\e[32m\]php\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ '

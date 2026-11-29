@@ -1,0 +1,13 @@
+parameters:
+    level: 6
+    paths:
+        - src
+        - tests
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    excludePaths:
+        - tests/bootstrap.php
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
+        # maker генерує `?string $x = null` навіть для NOT NULL-колонок — не сваримось на це
+        allowNullablePropertyForRequiredField: true

@@ -6,7 +6,7 @@ COMPOSER = $(PHP) composer
 .DEFAULT_GOAL := help
 .PHONY: help init build up down restart ps logs sh composer console cc \
         db-create migration migrate db-reset worker-restart worker-logs \
-        failed failed-retry test vendor down-v
+        failed failed-retry test vendor down-v stan cs cs-fix qa security
 
 ## —— Загальне ————————————————————————————————————————————
 help: ## Показати список команд
@@ -82,3 +82,18 @@ failed-retry: ## Повторити впалі повідомлення
 ## —— Тести ———————————————————————————————————————————————
 test: ## Запустити PHPUnit
 	$(PHP) php bin/phpunit
+
+## —— Якість коду —————————————————————————————————————————
+stan: ## PHPStan (статичний аналіз)
+	$(PHP) vendor/bin/phpstan analyse --memory-limit=1G
+
+cs: ## Перевірити code style (без змін)
+	$(PHP) vendor/bin/php-cs-fixer fix --dry-run --diff
+
+cs-fix: ## Виправити code style
+	$(PHP) vendor/bin/php-cs-fixer fix
+
+qa: cs stan test ## Усі перевірки разом: cs + stan + test
+
+security: ## Перевірити залежності на відомі вразливості
+	$(PHP) symfony check:security

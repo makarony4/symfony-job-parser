@@ -39,8 +39,8 @@ Profile 1───* Cv
 
 | Сутність | Ключові поля |
 |---|---|
-| `Source` | `type` (enum: `dou_rss`, `remotive_api`, ...), `name`, `config` (json: url, категорія), `enabled`, `lastFetchedAt` |
-| `Vacancy` | `source`, `externalId`, `title`, `company`, `url`, `description`, `location`, `remote`, `salaryFrom/To`, `currency`, `publishedAt` · **unique (`source`, `externalId`)** |
+| `Source` | `type` (enum: `dou_rss`, `djinni_rss`, `remotive_api`, ...), `name`, `config` (json: url, категорія), `enabled`, `lastFetchedAt` |
+| `Vacancy` | `source`, `externalId`, `title`, `company` (nullable), `url`, `description`, `location`, `remote`, `salaryFrom/To`, `currency`, `publishedAt` · **unique (`source`, `externalId`)** |
 | `Profile` | `name`, `title` (напр. «PHP Developer»), `skills` (json), `experienceYears`, `preferences` (json: remote, мін. зарплата, стоп-слова) |
 | `Cv` | `profile`, `originalFilename`, `text` (витягнутий текст), `isPrimary` |
 | `MatchResult` | `vacancy`, `profile`, `status` (enum: `pending/processing/done/failed`), `score` 0–100, `details` (json: сильні сторони, прогалини, висновок), `model`, `error` |
@@ -53,9 +53,10 @@ Profile 1───* Cv
 
 ## Етап 0. Підготовка
 
-- [ ] `git init`, перший коміт (вже є `.gitignore` у корені та в `app/`)
-- [ ] (опційно) PHPStan: `make composer c="require --dev phpstan/phpstan phpstan/phpstan-symfony phpstan/phpstan-doctrine"` + target `make stan` у Makefile
-- [ ] (опційно) PHP-CS-Fixer: `friendsofphp/php-cs-fixer` + target `make cs`
+- [x] `git init`, перший коміт (вже є `.gitignore` у корені та в `app/`)
+- [x] PHPStan (level 6, розширення symfony/doctrine/phpunit) → `make stan`
+- [x] PHP-CS-Fixer (правила `@Symfony`) → `make cs` / `make cs-fix`
+- [x] `make qa` = cs + stan + test — запускай перед кожним комітом
 
 **Підказка:** додаючи target у Makefile, пиши коментар `## опис`, тоді він з'явиться в `make help`.
 
@@ -125,6 +126,12 @@ PATCH  /api/profiles/{id}
 
 **Джерела для старту** (легальні, без обходу захисту):
 * **DOU** — RSS-стрічки вакансій за категоріями (на jobs.dou.ua є посилання на RSS у фільтрах).
+* **Djinni** — RSS `https://djinni.co/jobs/rss/?primary_keyword=PHP` (фільтр — той самий `primary_keyword`, що в URL пошуку на сайті). ~25 останніх вакансій на запит.
+  * в `<item>` є тільки `title`, `link`, `guid`, `description` (HTML, повний текст), `pubDate`, `category`;
+  * **немає окремих полів** компанії, зарплати, локації та remote, тому вони nullable у `Vacancy`;
+  * `externalId` — число з URL: `/jobs/860126-php-developer/` → `860126`;
+  * компанію, зарплату і формат роботи можна витягнути з `description` через LLM на етапі 4 (задача `EnrichVacancy`) — хороша вправа на «extraction»;
+  * `robots.txt` дозволяє `/jobs/`, але не смикай стрічку частіше ніж раз на годину-дві.
 * **Remotive** — публічне JSON API віддалених вакансій.
 * **Arbeitnow** — публічне JSON API.
 
@@ -142,7 +149,8 @@ POST /api/sources/{id}/fetch ──► 202 Accepted
 ```
 
 - [ ] `VacancyProviderInterface` з методами `supports(SourceType): bool` і `fetch(Source): iterable<VacancyDto>`
-- [ ] `DouRssProvider`, `RemotiveProvider`
+- [ ] `DouRssProvider`, `DjinniRssProvider`, `RemotiveProvider`
+- [ ] Спільну логіку парсингу RSS винеси в абстрактний клас або окремий `RssParser`, бо DOU і Djinni відрізняються лише деталями
 - [ ] `VacancyProviderRegistry`, який отримує всі провайдери
 - [ ] Message `FetchSourceVacancies` + Handler (`make console c="make:message"`)
 - [ ] Routing `'App\Message\FetchSourceVacancies': async` у `messenger.yaml`
@@ -191,6 +199,7 @@ GET  /api/profiles/{id}/matches?minScore=70   ← «покажи найкращ�
 - [ ] Сутність `MatchResult` + Message `ScoreVacancy(matchResultId)` + Handler
 - [ ] Статуси `pending → processing → done | failed`, текст помилки зберігається в `error`
 - [ ] Автоматична оцінка нових вакансій після імпорту (з етапу 3)
+- [ ] `EnrichVacancy`: для вакансій без компанії, зарплати чи локації (Djinni) витягнути ці поля з опису через LLM
 - [ ] Префільтр без AI: стоп-слова, локація, мінімальна зарплата. Не плати за явно нерелевантне.
 - [ ] Не оцінювати повторно ту саму пару (vacancy, profile), якщо нічого не змінилось
 

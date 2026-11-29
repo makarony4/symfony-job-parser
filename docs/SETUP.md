@@ -36,7 +36,14 @@
   * `zip` — Composer.
   * `xdebug` — дебаг, за замовчуванням вимкнений (`XDEBUG_MODE=off`).
 * Composer копіюється з офіційного образу `composer:2`.
-* Також стоять `git`, `unzip` і `bash`.
+* **Symfony CLI** (`symfony`) — бінарник з офіційних релізів GitHub під архітектуру образу (`TARGETARCH`). Дає `symfony console`, `symfony check:security`, `symfony check:requirements`.
+* Також стоять `git`, `unzip`, `curl`, `bash` і `bash-completion`.
+
+### `docker/php/bashrc`
+Копіюється в `/root/.bashrc` і підключається при `make sh`:
+* alias `sf` = `php bin/console`;
+* Tab-автодоповнення для `bin/console` і `sf` (генерується через `bin/console completion bash`);
+* коротший prompt.
 
 ### `docker/php/php.ini`
 `memory_limit=512M`, таймзона `Europe/Kyiv`, OPcache з `revalidate_freq=0` (у dev зміни видно одразу) і налаштування Xdebug (`client_host=host.docker.internal`, порт 9003).
