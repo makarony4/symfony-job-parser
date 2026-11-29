@@ -59,6 +59,18 @@ make cs / cs-fix                 # code style: перевірити / випра
 make qa                          # cs + stan + test
 ```
 
+### Робота всередині контейнера
+
+Інтерактивні команди (особливо `make:*`) зручніше запускати прямо в контейнері:
+
+```bash
+make sh
+php:/var/www/app$ sf make:entity Source --with-uuid     # sf = php bin/console
+php:/var/www/app$ sf deb<Tab>                            # Tab доповнює команди й опції
+php:/var/www/app$ symfony console debug:router           # Symfony CLI теж є
+php:/var/www/app$ symfony check:security                 # або make security з хоста
+```
+
 Генератори (maker-bundle) теж запускаються через `make console`:
 
 ```bash
