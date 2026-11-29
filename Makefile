@@ -6,7 +6,7 @@ COMPOSER = $(PHP) composer
 .DEFAULT_GOAL := help
 .PHONY: help init build up down restart ps logs sh composer console cc \
         db-create migration migrate db-reset worker-restart worker-logs \
-        failed failed-retry test vendor down-v stan cs cs-fix qa security
+        failed failed-retry test vendor down-v stan cs cs-fix qa security up-prod
 
 ## —— Загальне ————————————————————————————————————————————
 help: ## Показати список команд
@@ -22,6 +22,10 @@ build: ## Зібрати образи
 
 up: ## Запустити контейнери у фоні
 	$(DC) up -d
+
+up-prod: ## Запустити php/worker у prod-режимі (APP_ENV=prod, без debug). Назад — make up
+	APP_ENV=prod $(DC) up -d php worker
+	APP_ENV=prod $(DC) exec php php bin/console cache:clear
 
 down: ## Зупинити контейнери
 	$(DC) down

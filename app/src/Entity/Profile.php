@@ -8,6 +8,7 @@ use App\Repository\ProfileRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: ProfileRepository::class)]
@@ -19,36 +20,45 @@ class Profile
     #[ORM\Column(type: UuidType::NAME, unique: true)]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
     #[ORM\CustomIdGenerator(class: 'doctrine.uuid_generator')]
+    #[Groups('profile:read')]
     private ?Uuid $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups('profile:read')]
     private ?string $name = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups('profile:read')]
     private ?string $title = null;
 
     /**
      * @var list<string>
      */
     #[ORM\Column]
+    #[Groups('profile:read')]
     private array $skills = [];
 
     #[ORM\Column(type: Types::SMALLINT)]
+    #[Groups('profile:read')]
     private ?int $experienceYears = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups('profile:read')]
     private ?string $summary = null;
 
     /**
-     * @var list<string>
+     * @var array<string, mixed>
      */
     #[ORM\Column]
+    #[Groups('profile:read')]
     private array $preferences = [];
 
     #[ORM\Column]
+    #[Groups('profile:read')]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column]
+    #[Groups('profile:read')]
     private ?\DateTimeImmutable $updatedAt = null;
 
     public function getId(): ?Uuid
@@ -123,7 +133,7 @@ class Profile
     }
 
     /**
-     * @return list<string>
+     * @return array<string, mixed>
      */
     public function getPreferences(): array
     {
@@ -131,7 +141,7 @@ class Profile
     }
 
     /**
-     * @param list<string> $preferences
+     * @param array<string, mixed> $preferences
      */
     public function setPreferences(array $preferences): static
     {

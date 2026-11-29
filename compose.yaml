@@ -6,7 +6,7 @@ x-php: &php
   volumes:
     - ./app:/var/www/app
   environment:
-    APP_ENV: dev
+    APP_ENV: ${APP_ENV:-dev}
     DATABASE_URL: "postgresql://${DB_USER:-app}:${DB_PASSWORD:-app}@database:5432/${DB_NAME:-app}?serverVersion=17&charset=utf8"
     MESSENGER_TRANSPORT_DSN: "amqp://${RABBITMQ_USER:-app}:${RABBITMQ_PASSWORD:-app}@rabbitmq:5672/%2f/messages"
     XDEBUG_MODE: "${XDEBUG_MODE:-off}"
